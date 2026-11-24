@@ -58,7 +58,8 @@ function install_home() {
     INFO "Install aur packages"
     yay -S --needed --noconfirm bdf-unifont nerd-fonts-sarasa-term \
         mihomo-bin metacubexg-bin \
-        emmet-language-server
+        emmet-language-server \
+        xdg-desktop-portal-termfilechooser
 
     cd "${TMP_PATH}"
 
