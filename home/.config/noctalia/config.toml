@@ -31,6 +31,9 @@ timeout = 300
 action = "screen_off"
 enabled = true
 
+[location]
+address = "Hangzhou, CN"
+
 [plugins]
 enabled = ["thepunkoff/pomodoro"]
 
