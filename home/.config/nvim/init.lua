@@ -310,6 +310,9 @@ local function treesitter_status()
     return "󰐅 " .. highlighter.tree:lang()
 end
 
+
+plugin("https://github.com/nvim-treesitter/nvim-treesitter-context")
+
 plugin("https://github.com/MeanderingProgrammer/render-markdown.nvim")
 
 --==============================================================================
