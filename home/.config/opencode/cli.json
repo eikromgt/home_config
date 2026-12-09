@@ -8,6 +8,7 @@
   },
   "animations": true,
   "session": {
+    "new_location": "inherit",
     "sidebar": "hide",
     "thinking": "show"
   }
