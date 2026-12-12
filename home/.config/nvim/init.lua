@@ -659,10 +659,6 @@ plugin("https://github.com/neovim/nvim-lspconfig", function()
         }
     }
 
-    vim.lsp.config.djlsp = {
-        filetypes = { "htmldjango" },
-    }
-
     vim.lsp.config.jsonls = {
         settings = {
             json = {
@@ -675,7 +671,7 @@ plugin("https://github.com/neovim/nvim-lspconfig", function()
     vim.lsp.enable({"clangd", "basedpyright", "ruff", "lua_ls", "gopls", "rust_analyzer", "ts_ls"})
     vim.lsp.enable({"tinymist", "bashls"})
     vim.lsp.enable({"html", "cssls", "yamlls", "dockerls", "jsonls", "yang_lsp"})
-    vim.lsp.enable({"neocmake", "glsl_analyzer", "systemd_lsp", "emmet_language_server", "djlsp"})
+    vim.lsp.enable({"neocmake", "glsl_analyzer", "systemd_lsp", "emmet_language_server", "djls"})
 end)
 
 plugin("https://github.com/williamboman/mason-lspconfig.nvim", function()
