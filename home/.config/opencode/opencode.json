@@ -1,0 +1,34 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "shell": "/usr/bin/fish",
+    "plugins": ["@madsoftwaredev/opencode-direnv"],
+    "model": "deepseek/deepseek-flash",
+    "providers": {
+        "deepseek": {
+            "name": "Deepseek",
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {
+                "baseURL": "https://api.deepseek.com",
+                "apiKey": "{env:DEEPSEEK_API_KEY}"
+            },
+            "models": {
+                "deepseek-flash": {},
+                "deepseek-v4-pro": {},
+            },
+        },
+    },
+    "mcp": {
+        "timeout": {
+            "startup": 120000
+        },
+        "servers": {
+            "agent-lsp": {
+                "type": "local",
+                "protocol": "legacy",
+                "command": [
+                    "bunx", "@blackwell-systems/agent-lsp"
+                ]
+            }
+        }
+    }
+}
