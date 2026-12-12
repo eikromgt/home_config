@@ -8,12 +8,17 @@ Type=oneshot
 ExecStartPre=/usr/bin/bash -euxo pipefail -c ' \
     wget -U "clash.meta" -O %h/.cache/vendor.yaml.download "${VPN_VENDOR_URL}"\
     && cp %h/.cache/vendor.yaml.download %h/.config/mihomo/vendor.yaml'
-ExecStart=/usr/bin/bash -euxo pipefail -c 'yq eval-all \
+ExecStart=/usr/bin/bash -euxo pipefail -c ' \
+    local_file=%h/.config/mihomo/local.yaml; \
+    [ -f "$local_file" ] || { local_file=%h/.cache/mihomo-local-empty.yaml; printf "{}\n" > "$local_file"; }; \
+    yq eval-all \
     "select(fileIndex==0) as \$vendor | \
     select(fileIndex==1) as \$override | \
-    \$vendor *+ \$override | \
-    .rules = \$override.rules + \$vendor.rules" \
+    select(fileIndex==2) as \$local | \
+    \$vendor *+ \$override *+ \$local | \
+    .rules = \$local.rules + \$override.rules + \$vendor.rules" \
     "%h/.config/mihomo/vendor.yaml" \
     "%h/.config/mihomo/override.yaml" \
+    "$local_file" \
     > "%h/.config/mihomo/config.yaml"'
 
