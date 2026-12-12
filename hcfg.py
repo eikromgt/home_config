@@ -232,7 +232,7 @@ home_install_tasks = [
     },
     {
         "name": "tmux-plugins/tpm",
-        "path": os.path.expandvars("$XDG_DATA_HOME/tmux/plugins/tpm"),
+        "path": os.path.expandvars("$HOME/.local/share/tmux/plugins/tpm"),
         "func": git_clone,
         "depends": ["install"],
     },
