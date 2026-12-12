@@ -6,8 +6,13 @@ set -x GOPATH $HOME/.local/share/go
 if test -d "$HOME/.local/bin"
     fish_add_path "$HOME/.local/bin"
 end
+
 if test -d "$HOME/.cargo/bin"
     fish_add_path "$HOME/.cargo/bin"
+end
+
+if test -d "$HOME/.cache/.bun/bin"
+    fish_add_path "$HOME/.cache/.bun/bin"
 end
 
 direnv hook fish | source
