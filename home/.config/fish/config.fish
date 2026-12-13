@@ -11,6 +11,10 @@ if test -d "$HOME/.cargo/bin"
     fish_add_path "$HOME/.cargo/bin"
 end
 
+if test -d "$GOPATH/bin"
+    fish_add_path "$GOPATH/bin"
+end
+
 if test -d "$HOME/.cache/.bun/bin"
     fish_add_path "$HOME/.cache/.bun/bin"
 end

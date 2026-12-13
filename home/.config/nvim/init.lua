@@ -41,6 +41,10 @@ vim.g.loaded_ruby_provider = 0
 
 vim.lsp.log.set_level("off")
 
+vim.filetype.add({
+    extension = { gotmpl = "gotmpl" },
+})
+
 --==============================================================================
 -- Keyboard Shortcuts and Mappings
 --==============================================================================
@@ -236,6 +240,17 @@ plugin("https://github.com/RRethy/vim-illuminate", function()
     vim.api.nvim_set_hl(0, "IlluminatedWordRead", { link = "Visual" })
     vim.api.nvim_set_hl(0, "IlluminatedWordWrite", { link = "Visual" })
 
+    -- gopls answers documentHighlight for Go templates with spans that end at
+    -- EOF (line == line_count), which illuminate turns into vim.fn.getregionpos
+    -- calls for a nonexistent line -> "E966: Invalid line number" and, after five
+    -- failures, illuminate stops itself. Those spans are the literal text between
+    -- {{ }} actions anyway, so use the regex provider for templates.
+    require("illuminate").configure({
+        filetype_overrides = {
+            gotmpl = { providers = { "regex" } },
+        },
+    })
+
     vim.api.nvim_create_autocmd({"WinEnter", "FocusGained"}, {
         callback = function()
             vim.wo.cursorline = true
@@ -277,7 +292,12 @@ plugin("https://github.com/nvim-treesitter/nvim-treesitter", function()
                 if vim.api.nvim_buf_is_valid(args.buf)
                     and vim.bo[args.buf].filetype == args.match
                 then
-                    pcall(vim.treesitter.start, args.buf, lang)
+                    local ok = pcall(vim.treesitter.start, args.buf, lang)
+                    -- Only take over indenting when the language ships an indents query;
+                    -- without one indentexpr() returns 0 for every line.
+                    if ok and vim.treesitter.query.get(lang, "indents") then
+                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    end
                 end
             end
 
@@ -307,11 +327,34 @@ end)
 local function treesitter_status()
     local highlighter = vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()]
 
-    if not highlighter then
+    if not highlighter or not highlighter.tree then
         return ""
     end
 
-    return "󰐅 " .. highlighter.tree:lang()
+    -- Collect the root language plus any injected languages (e.g. a .gotmpl
+    -- buffer parses as gotmpl with html injected, or html with javascript/css).
+    local langs, seen = {}, {}
+    local function collect(tree)
+        local lang = tree:lang()
+        if not seen[lang] then
+            seen[lang] = true
+            langs[#langs + 1] = lang
+        end
+
+        local children = tree:children()
+        local names = {}
+        for name in pairs(children) do
+            names[#names + 1] = name
+        end
+        table.sort(names)
+
+        for _, name in ipairs(names) do
+            collect(children[name])
+        end
+    end
+    collect(highlighter.tree)
+
+    return "󰐅 " .. table.concat(langs, " ")
 end
 
 
@@ -393,9 +436,26 @@ plugin("https://github.com/nvim-lualine/lualine.nvim", function()
     local function direnv_status()
         return require("direnv").statusline()
     end
+
     local function relative_filepath()
         return vim.fn.expand("%:.")
     end
+
+    local function indent_status()
+        if vim.bo.buftype ~= "" or vim.bo.filetype == "" then
+            return ""
+        end
+
+        local sw = vim.fn.shiftwidth()   -- sw=0 时自动解析成 tabstop
+        local ts = vim.bo.tabstop
+
+        if vim.bo.expandtab then
+            return "␣" .. sw
+        end
+
+        return sw == ts and ("→" .. sw) or string.format("→ %d/ts%d", sw, ts)
+    end
+
     require("lualine").setup({
         options = {
             globalstatus = true,
@@ -413,7 +473,7 @@ plugin("https://github.com/nvim-lualine/lualine.nvim", function()
             lualine_a = { "branch", "diff",  treesitter_status, "lsp_status", require("opencode").statusline, direnv_status, "diagnostics", "macro_recording"},
             lualine_b = { { "tabs", mode = 2 },  },
             lualine_c = { relative_filepath },
-            lualine_x = { "overseer", "encoding", "fileformat", "filetype" },
+            lualine_x = { "overseer", "encoding", "fileformat", indent_status, "filetype" },
             lualine_z = { "selectioncount", "location", },
         }
     })
@@ -667,10 +727,15 @@ plugin("https://github.com/neovim/nvim-lspconfig", function()
         }
     }
 
+    vim.lsp.config.gopls = {
+        settings = { gopls = { templateExtensions = { "gotmpl" } } },
+    }
+
     vim.lsp.enable({"clangd", "basedpyright", "ruff", "lua_ls", "gopls", "rust_analyzer", "ts_ls"})
     vim.lsp.enable({"tinymist", "bashls"})
     vim.lsp.enable({"html", "cssls", "yamlls", "dockerls", "jsonls", "yang_lsp"})
     vim.lsp.enable({"neocmake", "glsl_analyzer", "systemd_lsp", "emmet_language_server", "djls"})
+
 end)
 
 plugin("https://github.com/williamboman/mason-lspconfig.nvim", function()
