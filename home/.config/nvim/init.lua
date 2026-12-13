@@ -552,13 +552,12 @@ plugin("https://github.com/sindrets/diffview.nvim", function()
     vim.keymap.set("n", "<Leader>dd", "<Cmd>DiffviewOpen<CR>", { noremap = true })
     vim.keymap.set("n", "<Leader>dq", "<Cmd>DiffviewClose<CR>", { noremap = true })
     vim.keymap.set("n", "<Leader>dl", function()
-        local hash = get_current_line_commit_hash()
-        if not hash then
-            vim.notify("No commit found for current line", vim.log.levels.WARN)
-            return
-        end
-        require("diffview").open({ hash .. "^!" })
+        -- Trace the evolution of the current line (git log -L).
+        local line = vim.api.nvim_win_get_cursor(0)[1]
+        require("diffview").file_history({ line, line }, {})
     end, { noremap = true })
+    vim.keymap.set("n", "<Leader>dh", "<Cmd>DiffviewFileHistory<CR>", { noremap = true })
+    vim.keymap.set("n", "<Leader>df", "<Cmd>DiffviewFileHistory %<CR>", { noremap = true })
 end)
 
 plugin("https://github.com/lewis6991/gitsigns.nvim", function()
