@@ -271,6 +271,47 @@ end)
 
 plugin("https://github.com/HiPhish/rainbow-delimiters.nvim")
 
+-- 'indentexpr' treats a return of -1 as "keep the current indent". This is a
+-- drop-in for nvim-treesitter's indentexpr() that adds one rule: nvim-treesitter
+-- indents using the innermost tree containing the line, so a line whose tree has
+-- no indents query (e.g. gotmpl, whose injected html tree does have one) would
+-- otherwise be forced to column 0.
+function _G.treesitter_indent()
+    local bufnr = vim.api.nvim_get_current_buf()
+    local lnum = vim.v.lnum
+
+    local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
+    if not ok or not parser then
+        return -1
+    end
+
+    -- Injections are only materialized by a ranged parse.
+    parser:parse({ lnum - 1, lnum })
+
+    -- Same "innermost tree wins" rule as nvim-treesitter's indent.lua.
+    local lang, smallest
+    parser:for_each_tree(function(tstree, tree)
+        local root = tstree:root()
+        if vim.treesitter.is_in_node_range(root, lnum - 1, 0) then
+            local len = root:byte_length()
+            if not smallest or len <= smallest then
+                lang, smallest = tree:lang(), len
+            end
+        end
+    end)
+
+    if not lang or not vim.treesitter.query.get(lang, "indents") then
+        return -1
+    end
+
+    local ok2, res = pcall(require("nvim-treesitter.indent").get_indent, lnum)
+    if not ok2 or type(res) ~= "number" then
+        return -1
+    end
+
+    return res
+end
+
 plugin("https://github.com/nvim-treesitter/nvim-treesitter", function()
     local treesitter = require("nvim-treesitter")
     local available = {}
@@ -279,6 +320,34 @@ plugin("https://github.com/nvim-treesitter/nvim-treesitter", function()
     end
     local pending = {}
     local ready = {}
+
+    -- Only take over indenting when some involved language has an indents query;
+    -- otherwise indentexpr would shadow an ftplugin indentexpr for nothing.
+    -- The root language is checked first, then injected trees, which a bounded
+    -- ranged probe materializes (a full-document parse is not needed).
+    local function indents_available(buf, lang)
+        if vim.treesitter.query.get(lang, "indents") then
+            return true
+        end
+
+        local parser = vim.treesitter.get_parser(buf, lang)
+        if not parser then
+            return false
+        end
+
+        local last = math.min(vim.api.nvim_buf_line_count(buf), 200)
+        if not pcall(parser.parse, parser, { 0, last }) then
+            return false
+        end
+
+        local found = false
+        parser:for_each_tree(function(_, tree)
+            if not found and vim.treesitter.query.get(tree:lang(), "indents") then
+                found = true
+            end
+        end)
+        return found
+    end
 
     vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("AutoTreesitter", { clear = true }),
@@ -293,10 +362,11 @@ plugin("https://github.com/nvim-treesitter/nvim-treesitter", function()
                     and vim.bo[args.buf].filetype == args.match
                 then
                     local ok = pcall(vim.treesitter.start, args.buf, lang)
-                    -- Only take over indenting when the language ships an indents query;
-                    -- without one indentexpr() returns 0 for every line.
-                    if ok and vim.treesitter.query.get(lang, "indents") then
-                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    -- Only take over indenting when an indents query is reachable
+                    -- (directly or via an injected tree); treesitter_indent()
+                    -- returns -1 (keep indent) for lines it cannot decide.
+                    if ok and indents_available(args.buf, lang) then
+                        vim.bo[args.buf].indentexpr = "v:lua.treesitter_indent()"
                     end
                 end
             end
