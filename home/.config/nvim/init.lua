@@ -428,7 +428,11 @@ local function treesitter_status()
 end
 
 
-plugin("https://github.com/nvim-treesitter/nvim-treesitter-context")
+plugin("https://github.com/nvim-treesitter/nvim-treesitter-context", function()
+    require("treesitter-context").setup{
+        separator = "─",
+    }
+end)
 
 plugin("https://github.com/MeanderingProgrammer/render-markdown.nvim")
 
