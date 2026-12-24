@@ -1,0 +1,29 @@
+theme = "gruvbox-transparent"
+
+[editor]
+line-number = "relative"
+continue-comments = false
+trim-trailing-whitespace = true
+
+[editor.clipboard]
+default-yank-register = "+"
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.auto-save]
+after-delay.enable = true
+after-delay.timeout = 300
+
+[editor.gutters]
+layout = ["diagnostics", "line-numbers", "diff"]
+
+[editor.gutters.line-numbers]
+min-width = 1
+
+[editor.inline-blame]
+show = "cursor-line"
+format = "{author}, {date} - {title}"
+

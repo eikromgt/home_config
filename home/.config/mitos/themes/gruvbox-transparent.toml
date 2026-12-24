@@ -1,0 +1,35 @@
+inherits = "gruvbox"
+
+# Transparent editor background (remove this line to keep the dark background)
+"ui.background" = {}
+
+# Line numbers / gutter
+"ui.gutter" = {}
+"ui.gutter.selected" = {}
+"ui.linenr" = { fg = "bg3" }
+"ui.linenr.selected" = { fg = "yellow1" }
+
+# Statusline: no bg, use foreground colors to distinguish modes
+"ui.statusline" = { fg = "fg1" }
+"ui.statusline.inactive" = { fg = "fg4" }
+"ui.statusline.normal" = { fg = "fg3", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "blue1", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "orange1", modifiers = ["bold"] }
+
+# Popups, help, completion menu, and next-key hint window
+"ui.popup" = { fg = "fg1" }
+"ui.popup.info" = { fg = "fg1" }
+"ui.text.info" = { fg = "fg1" }
+"ui.help" = { fg = "fg1" }
+"ui.menu" = { fg = "fg1" }
+"ui.menu.selected" = { fg = "green1", modifiers = ["reversed", "bold"] }
+"ui.text.focus" = { fg = "green1", modifiers = ["reversed"] }
+
+# Other UI elements that draw a background
+"ui.bufferline" = { fg = "fg1" }
+"ui.bufferline.background" = {}
+"ui.bufferline.active" = { fg = "yellow0", modifiers = ["bold"] }
+"ui.cursorline" = {}
+"ui.cursorline.primary" = {}
+"ui.virtual.ruler" = {}
+"ui.window" = {}
