@@ -192,7 +192,6 @@ def install_arch(task):
             logging.info("Writing fstab to %s", fstab_path)
             f.write(fstab)
 
-        home_dir = os.path.expanduser("~")
         src_repo_path = os.path.dirname(os.path.abspath(__file__))
         repo_name = os.path.basename(src_repo_path)
         dst_repo_path = os.path.join(root_mount, "opt", repo_name)
@@ -200,10 +199,6 @@ def install_arch(task):
         run_cmd(["rsync", "-a", "--exclude=.git",
                  ensure_trailing_slash(src_repo_path),
                  ensure_trailing_slash(dst_repo_path)])
-
-        run_cmd(["rsync", "-a",
-                 ensure_trailing_slash(os.path.join(home_dir, ".config/mihomo")),
-                 ensure_trailing_slash(os.path.join(dst_repo_path, "home/.config/mihomo"))])
 
         run_cmd(["arch-chroot", root_mount, os.path.join("/opt", repo_name, "install_arch.sh")])
 

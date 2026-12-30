@@ -64,7 +64,9 @@ function install_home() {
     cd "${TMP_PATH}"
 
     INFO "Intall python packages"
-    uv tool install basedpyright chromaterm2
+    uv tool install basedpyright
+    uv tool install ruff
+    uv tool install chromaterm2
 
     if [[ ! -f "$HOME/.local/share/fcitx5/rime/yuling.schema.yaml" ]]; then
         INFO "Intall yuhao lingming input method"
@@ -90,7 +92,7 @@ function install_rootfs() {
     pacman -Syyu --noconfirm
 
     pacman -S --needed --noconfirm man-db man-pages texinfo pacman-contrib \
-        arch-install-scripts efibootmgr dosfstools \
+        arch-install-scripts efibootmgr sbctl systemd-ukify dosfstools \
         base-devel ccache clang lldb llvm python cmake ninja typst tinymist websocat go gopls \
         neovim helix tree-sitter-cli  \
         lua-language-server yaml-language-server python-uv \
@@ -122,7 +124,7 @@ function install_rootfs() {
     bootctl install --variables=no
 
     INFO "Setup swapfile"
-    mkswap -U clear --size 8G --file /.swapfile.install
+    mkswap -U clear --size 32G --file /.swapfile.install
     mv /.swapfile.install /swapfile
 
     INFO "Setup systemd services"
