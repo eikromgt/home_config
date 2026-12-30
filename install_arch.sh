@@ -77,6 +77,9 @@ function install_home() {
 
     [[ ! -L "/home/${NEW_USER}/mnt" ]] && ln -s "/run/media/${NEW_USER}" "/home/${NEW_USER}/mnt"
 
+    INFO "Setup ${NEW_USER} systemd services"
+    systemctl --user enable ydotool
+
     INFO "Initialize neovim"
     nvim --headless +qa
 }
