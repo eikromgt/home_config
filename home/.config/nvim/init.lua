@@ -852,6 +852,23 @@ plugin("https://github.com/chomosuke/typst-preview.nvim", function()
 end)
 
 --==============================================================================
+-- MCP
+--==============================================================================
+plugin("https://github.com/linw1995/nvim-mcp", function()
+    -- Do not create project sockets for throwaway Git editor instances.
+    local transient = false
+    for _, arg in ipairs(vim.fn.argv()) do
+        if arg:match("COMMIT_EDITMSG$") or arg:match("MERGE_MSG$")
+            or arg:match("git%-rebase%-todo$") or arg:match("TAG_EDITMSG$") then
+            transient = true
+        end
+    end
+    if not transient then
+        require("nvim-mcp").setup({})
+    end
+end)
+
+--==============================================================================
 -- DAP
 --==============================================================================
 plugin("https://github.com/mfussenegger/nvim-dap", function()

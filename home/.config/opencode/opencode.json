@@ -28,6 +28,13 @@
                 "command": [
                     "bunx", "@blackwell-systems/agent-lsp"
                 ]
+            },
+            "nvim": {
+              "type": "local",
+              "protocol": "legacy",
+              "command": [
+                "nvim-mcp", "--connect", "auto"
+              ]
             }
         }
     }

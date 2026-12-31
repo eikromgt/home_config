@@ -68,6 +68,9 @@ function install_home() {
     uv tool install ruff
     uv tool install chromaterm2
 
+    INFO "Intall rust packages"
+    cargo install nvim-mcp
+
     if [[ ! -f "$HOME/.local/share/fcitx5/rime/yuling.schema.yaml" ]]; then
         INFO "Intall yuhao lingming input method"
         wget "https://github.com/forfudan/yuhao-ime-release/releases/download/v3.12.0/lingming_v3.12.0.zip"
