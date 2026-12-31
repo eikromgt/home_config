@@ -563,8 +563,11 @@ plugin("https://github.com/nvim-telescope/telescope.nvim", function()
     local function find_all_files()
         builtin.find_files({
             hidden = true,
-            no_ignore = false,
-            find_command = { "fd", "--type", "f", "--exclude", ".git" },
+            no_ignore = true,
+            find_command = {
+                "fd", "--type", "f", "--hidden", "--no-ignore",
+                "--exclude", ".git", "--exclude", ".hg", "--exclude", ".svn",
+            },
         })
      end
 
