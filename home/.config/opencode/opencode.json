@@ -30,11 +30,11 @@
                 ]
             },
             "nvim": {
-              "type": "local",
-              "protocol": "legacy",
-              "command": [
-                "nvim-mcp", "--connect", "auto"
-              ]
+                "type": "local",
+                "protocol": "legacy",
+                "command": [
+                    "nvim-mcp", "--connect", "auto"
+                ]
             }
         }
     }
