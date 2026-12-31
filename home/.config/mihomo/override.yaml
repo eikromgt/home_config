@@ -17,7 +17,9 @@ tun:
 dns:
   enable: true
   listen: 0.0.0.0:53
-  respect-rules: false
+  respect-rules: true
   proxy-server-nameserver:
     - https://doh.pub/dns-query
     - https://dns.alidns.com/dns-query
+rules:
+  - DST-PORT,22,DIRECT
