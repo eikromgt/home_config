@@ -111,7 +111,6 @@ function install_rootfs() {
         rsync 7zip fd fzf wget git openssh fish go-yq resvg zoxide direnv docker \
         htop trash-cli yazi lazygit tmux \
         nvidia-open nvidia-utils libva-nvidia-driver vulkan-radeon \
-        greetd noctalia-greeter \
         hyprland uwsm xdg-desktop-portal-hyprland xorg-xwayland wl-clipboard \
         noctalia brightnessctl wl-clip-persist grim slurp satty ydotool \
         noto-fonts noto-fonts-cjk adobe-source-code-pro-fonts \
@@ -139,7 +138,6 @@ function install_rootfs() {
     systemctl enable bluetooth
     systemctl enable sshd
     systemctl enable paccache.timer
-    systemctl enable greetd
 
     INFO "Enable ntp"
     timedatectl set-ntp true
