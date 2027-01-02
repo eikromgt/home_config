@@ -34,7 +34,7 @@ function y
 end
 
 if status is-login; and status is-interactive
-    if not set -q WAYLAND_DISPLAY; and not set -q UMBRIEL_SOCKET; and not set -q DISPLAY
+    if not set -q SSH_CONNECTION; and not set -q WAYLAND_DISPLAY; and not set -q UMBRIEL_SOCKET; and not set -q DISPLAY
         exec start-umbriel >/dev/null
     end
 end
