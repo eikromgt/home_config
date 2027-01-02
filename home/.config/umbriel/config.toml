@@ -16,7 +16,7 @@
 files = []
 
 [include.optional]
-files = []
+files = ["noctalia.toml", "local.toml"]
 
 # ==============================================================================
 # General
@@ -24,10 +24,10 @@ files = []
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
-# autostart = ["noctalia", "kitty"]
+autostart = ["noctalia", "udiskie", "wl-clip-persist", "fcitx5", "chromium"]
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
-# xwayland_native_resolution = true
+xwayland_native_resolution = true
 # Umbriel announces the X11 interface scale and cursor theme through XSETTINGS.
 # Turn this off to run your own manager, such as xsettingsd.
 # xwayland_xsettings = false
@@ -40,6 +40,20 @@ files = []
 # attach_modal_dialogs = false
 # Allow application activation requests to focus windows even without a trusted activation token.
 # focus_on_activate = true
+
+[environment]
+CLUTTER_BACKEND = "wayland"
+ELECTRON_OZONE_PLATFORM_HINT = "wayland"
+GDK_BACKEND = "wayland"
+GTK_USE_PORTAL = "1"
+SDL_IM_MODULE = "fcitx"
+SDL_VIDEODRIVER = "wayland"
+QT_IM_MODULE = "fcitx"
+QT_IM_MODULES = "fcitx"
+GTK_IM_MODULE = "fcitx"
+GLFW_IM_MODULE = "fcitx"
+XMODIFIERS = "@im=fcitx"
+XCURSOR_SIZE = "24"
 
 # ==============================================================================
 # Lid events
@@ -174,6 +188,13 @@ radius = 3
 [input.keyboard]
 numlock_toggle = true
 
+[input.mouse]
+sensitivity = 0.0
+accel_profile = "flat"
+
+[input.cursor]
+hide_timeout_ms = 3000
+
 # Focus can follow the pointer across tiled, floating, and pinned windows.
 #
 # [input.focus]
@@ -213,10 +234,20 @@ numlock_toggle = true
 
 # Applications and session
 "Mod+Return" = { action = "spawn kitty", repeat = false }
-"Mod" = "spawn noctalia msg panel-toggle launcher"
-"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+P" = "spawn noctalia msg panel-toggle launcher"
+"Mod+W" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# Noctalia / session
+"Mod+Shift+D" = { action = "spawn noctalia msg session lock && noctalia msg dpms-off", repeat = false }
+"Mod+Shift+C" = 'spawn grim -g "$(slurp)" - | satty --early-exit -f - --copy-command wl-copy'
+"Mod+C" = 'spawn grim -g "$(slurp)" - | GDK_BACKEND=x11 satty --early-exit -f - --copy-command wl-copy'
+"Mod+B" = { action = "spawn noctalia msg bar-toggle", repeat = false }
+"Mod+SLASH" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
+"Mod+Z" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+X" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+I" = { action = "spawn noctalia msg panel-toggle thepunkoff/pomodoro:panel", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
 # Noctalia shell so its OSDs show. Safe while the session is locked.
@@ -235,20 +266,26 @@ numlock_toggle = true
 "Mod+Down" = "window-focus-down"
 "Mod+Up" = "window-focus-up"
 "Mod+Right" = "window-focus-right"
-"Mod+H" = "window-focus-left"
-"Mod+J" = "window-focus-down"
-"Mod+K" = "window-focus-up"
-"Mod+L" = "window-focus-right"
+"Mod+H" = "window-focus-or-output-left"
+"Mod+J" = "window-focus-or-output-down"
+"Mod+K" = "window-focus-or-output-up"
+"Mod+L" = "window-focus-or-output-right"
 "Mod+F1" = "window-focus-next"
 "Mod+Shift+Left" = "column-move-left"
 "Mod+Shift+Down" = "window-move-down"
 "Mod+Shift+Up" = "window-move-up"
 "Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+H" = "window-move-or-output-left"
+"Mod+Shift+L" = "window-move-or-output-right"
+"Mod+Shift+K" = "window-move-or-output-up"
+"Mod+Shift+J" = "window-move-or-output-down"
+"Mod+Shift+Comma" = "window-move-to-output-previous"
+"Mod+Shift+Period" = "window-move-to-output-next"
 
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
-"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+"Mod+Shift+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
@@ -259,13 +296,15 @@ numlock_toggle = true
 "Mod+Equal" = "window-modify-primary-extent +0.02"
 "Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
 "Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
-"Mod+Comma" = "window-consume-left"
-"Mod+Period" = "window-consume-right"
+"Mod+BracketLeft" = "window-consume-left"
+"Mod+BracketRight" = "window-consume-right"
+"Mod+Comma" = "output-focus-previous"
+"Mod+Period" = "output-focus-next"
 "Mod+Ctrl+Comma" = "window-consume-from-left"
 "Mod+Ctrl+Period" = "window-consume-from-right"
 # Needs layout.mode = "dwindle".
 # "Mod+Alt+T" = "layout-toggle-split"
-"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Q" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Alt+Right" = "column-focus-tab-next"
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
@@ -301,6 +340,7 @@ numlock_toggle = true
 "Mod+7" = "workspace-switch --index 7"
 "Mod+8" = "workspace-switch --index 8"
 "Mod+9" = "workspace-switch --index 9"
+"Mod+0" = "workspace-switch --index 10"
 "Mod+Shift+1" = "window-move-to-workspace --index 1"
 "Mod+Shift+2" = "window-move-to-workspace --index 2"
 "Mod+Shift+3" = "window-move-to-workspace --index 3"
@@ -310,11 +350,19 @@ numlock_toggle = true
 "Mod+Shift+7" = "window-move-to-workspace --index 7"
 "Mod+Shift+8" = "window-move-to-workspace --index 8"
 "Mod+Shift+9" = "window-move-to-workspace --index 9"
+"Mod+Shift+0" = "window-move-to-workspace --index 10"
 # Scratchpad
-"Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
-"Mod+Space" = "scratchpad-toggle"
-"Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
-"Mod+Tab" = "scratchpad-focus-next"
+"Mod+Shift+Grave" = { action = "window-move-to-scratchpad main", repeat = false }
+"Mod+Grave" = "scratchpad-toggle main"
+"Mod+Ctrl+Grave" = { action = "window-restore-from-scratchpad main", repeat = false }
+"Mod+Tab" = "scratchpad-focus-next main"
+
+# Tile scratchpad windows using the scrolling layout.
+[[scratchpad]]
+name = "main"
+layout.mode = "scrolling"
+spawn_when_empty = "kitty -e tmux new-session -A -s scratchpad"
+hide_when_empty = true
 
 # ==============================================================================
 # Layout
@@ -323,7 +371,7 @@ numlock_toggle = true
 # their most recently focused row when focus leaves and later returns.
 # https://docs.noctalia.dev/umbriel/layout/
 [layout]
-# mode = "scrolling" # "scrolling", "dwindle", "master", or "stacking".
+mode = "scrolling"
 extent_presets = [0.333, 0.5, 0.667]
 
 # What a tiled or stacking window's own maximize button does: "column" uses
@@ -385,6 +433,11 @@ default_extent_fraction = 0.5
 # moves anything behind them.
 [[window_rule]]
 blur = true
+
+# Fill the screen when a window is alone in its workspace.
+[[window_rule]]
+match.is_alone = true
+default_maximize_to_edges = true
 
 # Ignore client blur requests for one application and its popups.
 # [[window_rule]]

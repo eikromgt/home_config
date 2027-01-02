@@ -82,6 +82,7 @@ function install_home() {
 
     INFO "Setup ${NEW_USER} systemd services"
     systemctl --user enable ydotool
+    systemctl --user enable tmux-sessions.service
 
     INFO "Initialize neovim"
     nvim --headless +qa
@@ -111,7 +112,7 @@ function install_rootfs() {
         rsync 7zip fd fzf wget git openssh fish go-yq resvg zoxide direnv docker \
         htop trash-cli yazi lazygit tmux \
         nvidia-open nvidia-utils libva-nvidia-driver vulkan-radeon \
-        hyprland uwsm xdg-desktop-portal-hyprland xorg-xwayland wl-clipboard \
+        umbriel xdg-desktop-portal-umbriel xorg-xwayland wl-clipboard \
         noctalia brightnessctl wl-clip-persist grim slurp satty ydotool \
         noto-fonts noto-fonts-cjk adobe-source-code-pro-fonts \
         noto-fonts-emoji otf-font-awesome ttf-nerd-fonts-symbols-mono \

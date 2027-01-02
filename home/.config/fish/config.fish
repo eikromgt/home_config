@@ -33,8 +33,8 @@ function y
     command rm -f -- "$tmp"
 end
 
-if status is-login
-    if command -v uwsm >/dev/null && uwsm check may-start
-        exec uwsm start hyprland.desktop >/dev/null
+if status is-login; and status is-interactive
+    if not set -q WAYLAND_DISPLAY; and not set -q UMBRIEL_SOCKET; and not set -q DISPLAY
+        exec start-umbriel >/dev/null
     end
 end

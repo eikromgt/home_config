@@ -1,0 +1,10 @@
+[Unit]
+Description=Create default tmux sessions (dev, test)
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c '/usr/bin/tmux has-session -t dev 2>/dev/null || /usr/bin/tmux new-session -d -s dev; /usr/bin/tmux has-session -t test 2>/dev/null || /usr/bin/tmux new-session -d -s test'
+
+[Install]
+WantedBy=default.target
